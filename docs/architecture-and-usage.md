@@ -230,6 +230,7 @@ MCP 工具的 `structuredContent` 始终遵守对象约束；平台 API 返回�
 - 桌面启动器在 `127.0.0.1:8765` 启动内置服务，再加载同一套网页界面。
 - 应用菜单使用自定义“视图”菜单，只保留“强制重新加载界面”（Ctrl/Command+Shift+R）、开发者工具和全屏切换，不注册重新加载及缩放的默认快捷键，Ctrl/Command+R、Ctrl/Command+0、Ctrl/Command+加减号留给网页导图使用。
 - 新建数据目录后提供只读登录示例 `outputs/demo-login/`，可离线体验清单、导图和导出。该示例用于展示，不是模型质量评测结果。
+- 示例清单和导图依据文件字节校验 SHA-256。`.gitattributes` 固定演示文本和 Skill 示例使用 LF 换行，并将 XMind 标为二进制，避免 Windows 自动转换换行后出现来源或版本不匹配。
 - 数据写入 Electron 的用户数据目录，不写入应用安装目录。
 - PyInstaller 运行时包含 Python 框架的符号链接。Electron Forge 复制附加资源时会把相对链接改写为构建机上的绝对路径，因此打包钩子（`forge.config.cjs` 的 `postPackage`，实现在 `scripts/runtime-symlinks.cjs`）在每次打包后把这些链接改回包内相对链接，若有链接指向应用之外则直接让打包失败。macOS ZIP 以保留符号链接的方式生成。
 - GUI 可执行程序只负责桌面窗口；软件包内置的控制台运行时提供 `cli`、`mcp` 和后端启动能力。该分离保证 Windows MCP stdio 可被 Agent 可靠捕获，也让 Linux CLI/MCP 不依赖图形会话。

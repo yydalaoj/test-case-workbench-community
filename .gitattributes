@@ -1,0 +1,4 @@
+# Integrity manifests hash the on-disk bytes, including line endings.
+outputs/demo-login/** text=auto eol=lf
+outputs/generate-test-cases/assets/*.example.* text eol=lf
+*.xmind binary
