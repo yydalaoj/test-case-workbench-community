@@ -16,6 +16,8 @@
 
 ### 双击启动与自动端口
 
+社区版桌面程序及内置 CLI/MCP 默认共用独立的 `AI Test Case Workbench Community/data`，位于 macOS 的 `~/Library/Application Support`、Windows 的 `%APPDATA%` 或 Linux 的 `$XDG_CONFIG_HOME`（默认 `~/.config`）下。不会自动导入其他版本的运行和密钥；如设置 `WORKBENCH_DATA_ROOT`，请为不同版本选用不同目录。源码启动仍使用工程内的数据目录。桌面资源目录附带 MIT 许可证与第三方导图组件声明。
+
 三平台打包使用 macOS 15 ARM64、Windows x64 和 Ubuntu 24.04 x64 的原生 runner。打包验收会占用两个候选端口，再启动实际桌面窗口并检查后台发现及并发重启。
 
 手动运行 Desktop packages 时，可填写以该提交完整 SHA 为目标的草稿 Release 标签。三个 runner 各自在验收后把安装包上传到该草稿，维护者核对三个附件后发布。发布触发标签构建时，若已发布版本指向同一完整提交且三个对应版本的安装包均已上传、大小非零，则跳过重复打包；普通标签与手动构建仍正常执行。
@@ -524,6 +526,8 @@ npm run test:packaged --prefix test-case-workbench/desktop
 `desktop/scripts/smoke-packaged.mjs` 运行实际发行包：先扫描应用包内运行时的符号链接（不得指向应用之外），macOS 下把 ZIP 解压到临时目录，并在不依赖构建目录的前提下从解压副本启动后台、检查健康状态后停止，以确认发行包可搬移；随后验证全部内置 Skill 脚本加载、XML/XSD/JSON 一致性、两类 XMind 导出、MCP 握手、模型密钥保存及重启恢复、超过旧 5 秒退出窗口的模拟模型生成、人工批准后生成/下载、错误数据目录拒绝复用，以及真实 Electron 窗口渲染。Linux 在安装 `.deb` 后通过 Xvfb 运行窗口，不禁用沙箱；模拟模型仅用于程序链路验收，不代表真实模型质量评测。
 
 窗口验收同时等待页面加载和 `ready-to-show`，再检查 React 根节点内容、窗口可见性、Node 隔离和沙箱配置；Linux CI 使用独立 D-Bus 会话，避免把无桌面 runner 的会话配置误当作应用问题。
+
+社区版在 Windows 也从 ZIP 解压副本启动后台；三端均验证登录示例的原文行号、测试点与正式用例对应关系，下载两张 XMind 及 XML，并在模拟生成后断言删除唯一用例会产生缺口、恢复后关联重建。验收使用固定模型响应，不代表真实模型的质量评价。
 
 ### P1-06 独立评测（不接入生产工作流）
 

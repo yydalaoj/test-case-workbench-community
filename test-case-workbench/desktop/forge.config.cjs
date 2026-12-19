@@ -8,9 +8,13 @@ module.exports = {
     asar: true,
     name: 'AI Test Case Workbench',
     executableName: 'ai-test-case-workbench',
-    appBundleId: 'com.yydalaoj.testcaseworkbench',
+    appBundleId: 'com.yydalaoj.testcaseworkbench.community',
     appCategoryType: 'public.app-category.developer-tools',
-    extraResource: [runtimeSource],
+    extraResource: [
+      runtimeSource,
+      path.resolve(__dirname, '../../LICENSE'),
+      path.resolve(__dirname, '../frontend/THIRD_PARTY_NOTICES.md'),
+    ],
     ignore: [/^\/runtime(?:\/|$)/, /^\/\.pyinstaller(?:\/|$)/, /^\/out(?:\/|$)/],
   },
   // extraResource is copied after packagerConfig.afterCopy, so links are fixed once the app is complete.

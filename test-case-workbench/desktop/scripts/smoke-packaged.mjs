@@ -113,19 +113,24 @@ async function checkRelocatablePackage() {
   const label = `${process.platform}-${process.arch}`
   const zip = path.join(desktopRoot, 'out', 'make', 'zip', process.platform, process.arch, `AI Test Case Workbench-${label}-${version}.zip`)
   assert.ok((await readFile(zip)).length > 0, `Package archive is missing: ${zip}`)
-  if (process.platform !== 'darwin') return
   const extracted = await realpath(await mkdtemp(path.join(os.tmpdir(), 'workbench-desktop-zip-')))
   try {
-    await execute('ditto', ['-x', '-k', zip, extracted])
-    const resources = path.join(extracted, 'AI Test Case Workbench.app', 'Contents', 'Resources')
+    if (process.platform === 'darwin') await execute('ditto', ['-x', '-k', zip, extracted])
+    else await execute('tar.exe', ['-xf', zip, '-C', extracted])
+    const resources = process.platform === 'darwin'
+      ? path.join(extracted, 'AI Test Case Workbench.app', 'Contents', 'Resources')
+      : path.join(extracted, 'resources')
     assertPortable(path.join(resources, 'runtime'))
     const unzipped = path.join(resources, 'runtime', 'ai-test-case-workbench-tool', runtimeName)
     const isolated = { ...env, WORKBENCH_DATA_ROOT: path.join(userData, 'unzipped-data') }
     delete isolated.TEST_CASE_WORKBENCH_URL
     await execute(unzipped, ['start'], { env: isolated, timeout: 45000 })
-    const health = JSON.parse((await execute(unzipped, ['cli', 'health'], { env: isolated, timeout: 60000 })).stdout)
-    assert.equal(health.dataRoot, isolated.WORKBENCH_DATA_ROOT)
-    await execute(unzipped, ['stop'], { env: isolated, timeout: 45000 })
+    try {
+      const health = JSON.parse((await execute(unzipped, ['cli', 'health'], { env: isolated, timeout: 60000 })).stdout)
+      assert.equal(health.dataRoot, isolated.WORKBENCH_DATA_ROOT)
+    } finally {
+      await execute(unzipped, ['stop'], { env: isolated, timeout: 45000 })
+    }
   } finally {
     await rm(extracted, { recursive: true, force: true })
   }
@@ -165,6 +170,18 @@ try {
   await client.close()
   // Disconnecting MCP must not stop the service.
   assert.equal((await api('/api/health')).dataRoot, env.WORKBENCH_DATA_ROOT)
+  const demo = '/api/runs/run-demo-login'
+  const inventory = await api(demo + '/requirements')
+  assert.deepEqual(inventory.warnings, [])
+  assert.deepEqual(inventory.items.map(item => [item.id, item.lines, item.points[0]?.id, item.cases[0]?.id]), [
+    ['REQ-001', [3], 'TP-001', 'TC-001'], ['REQ-002', [4], 'TP-002', 'TC-002'],
+  ])
+  for (const format of ['xml', 'plan-xmind', 'cases-xmind']) {
+    const res = await fetch(baseUrl + demo + '/download/' + format)
+    assert.equal(res.status, 200)
+    assert.ok((await res.arrayBuffer()).byteLength > 0)
+  }
+  console.log('Offline demo, requirement links and three downloads passed')
   await assert.rejects(run(['cli', 'health'], { WORKBENCH_DATA_ROOT: path.join(userData, 'other') }), /数据目录不匹配/)
   const settings = await api('/api/settings/model', 'PUT', {
     baseUrl: `http://127.0.0.1:${mock.address().port}/v1`, model: 'fixture',
@@ -201,6 +218,9 @@ try {
   const deleted = await api(`/api/runs/${created.id}/cases/${caseId}`, 'DELETE', { caseSha256: edited.caseSha256 })
   assert.equal(deleted.artifacts.counts.cases, formalCases.data.testCases.length - 1)
   assert.equal(deleted.artifacts.coverage.coverageComplete, false)
+  const afterDelete = await api('/api/runs/' + created.id + '/requirements')
+  assert.equal(afterDelete.items[0].points.length, 1)
+  assert.equal(afterDelete.items[0].cases.length, 0)
   const editedXml = path.join(userData, 'manual-cases.xml')
   await cli(['run', 'download', created.id, 'xml', editedXml])
   assert.ok(!(await readFile(editedXml, 'utf8')).includes('Manual packaged edit'))
@@ -209,6 +229,7 @@ try {
   const restored = await api(base + '/cases', 'POST', {
     caseSha256: deleted.caseSha256, revision: deleted.revision, action: 'restore', target: caseId,
   })
+  assert.equal((await api(base + '/requirements')).items[0].cases[0].id, caseId)
   const draft = await api(base + '/draft', 'PUT', {
     caseSha256: restored.caseSha256, revision: restored.revision, action: 'edit', target: caseId,
     changes: {title: 'Packaged draft'},

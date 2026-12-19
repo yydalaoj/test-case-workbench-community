@@ -42,7 +42,7 @@ async function createWindow() {
     minWidth: 1024,
     minHeight: 700,
     show: false,
-    title: 'AI Test Case Workbench',
+    title: 'AI Test Case Workbench Community',
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   })
   const visible = new Promise(resolve => {
@@ -82,11 +82,12 @@ async function createWindow() {
 }
 
 async function start() {
-  if (process.env.WORKBENCH_DATA_ROOT) {
-    const profile = path.join(path.resolve(process.env.WORKBENCH_DATA_ROOT), 'desktop-profile')
-    fs.mkdirSync(profile, { recursive: true })
-    app.setPath('userData', profile)
-  }
+  // Keep model settings, browser storage and runs separate from other editions.
+  const profile = process.env.WORKBENCH_DATA_ROOT
+    ? path.join(path.resolve(process.env.WORKBENCH_DATA_ROOT), 'desktop-profile')
+    : path.join(app.getPath('appData'), 'AI Test Case Workbench Community')
+  fs.mkdirSync(profile, { recursive: true })
+  app.setPath('userData', profile)
   await app.whenReady()
   // Role-based view items own Cmd/Ctrl+R, 0, + and - and would shadow the mind-map shortcuts.
   Menu.setApplicationMenu(Menu.buildFromTemplate([

@@ -50,7 +50,7 @@ def default_data_root() -> Path:
         base = Path.home() / "Library" / "Application Support"
     else:
         base = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-    return base / "AI Test Case Workbench" / "data"
+    return base / "AI Test Case Workbench Community" / "data"
 
 
 def configure_utf8_stdio() -> None:

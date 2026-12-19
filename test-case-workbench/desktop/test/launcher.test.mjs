@@ -15,6 +15,12 @@ test('desktop launcher keeps webview isolated and the console runtime exposes ag
   assert.match(runtime, /command == "cli"/)
 })
 
+test('GUI and bundled CLI default to the same community profile', () => {
+  assert.ok(source.includes("path.join(app.getPath('appData'), 'AI Test Case Workbench Community')"))
+  assert.ok(source.includes("path.join(app.getPath('userData'), 'data')"))
+  assert.ok(runtime.includes('base / "AI Test Case Workbench Community" / "data"'))
+})
+
 test('native menu leaves reload, zoom and center shortcuts to the mind-map canvas', () => {
   assert.doesNotMatch(source, /role: 'viewMenu'/)
   for (const role of ['reload', 'forceReload', 'resetZoom', 'zoomIn', 'zoomOut']) {
