@@ -1,0 +1,107 @@
+name: Desktop packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing draft release for this commit (optional)
+        type: string
+        required: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  release-check:
+    runs-on: ubuntu-latest
+    outputs:
+      packaged: ${{ steps.check.outputs.packaged }}
+    steps:
+      - name: Skip a duplicate tag build only for a complete release of this commit
+        id: check
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json targetCommitish,assets,isDraft |
+            jq -e --arg sha "$GITHUB_SHA" --arg v "$version" '
+              (.isDraft == false) and (.targetCommitish == $sha) and
+              ([.assets[] | select(.state == "uploaded" and .size > 0) | .name] as $files |
+                (["AI.Test.Case.Workbench-darwin-arm64-\($v).zip",
+                  "AI.Test.Case.Workbench-win32-x64-\($v).zip",
+                  "ai-test-case-workbench_\($v)_amd64.deb"] - $files | length == 0))'
+          then
+            echo "packaged=true" >> "$GITHUB_OUTPUT"
+          fi
+  package:
+    needs: release-check
+    if: needs.release-check.outputs.packaged != 'true'
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: test-case-workbench/backend/requirements-desktop.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            test-case-workbench/frontend/package-lock.json
+            test-case-workbench/mcp/package-lock.json
+            test-case-workbench/desktop/package-lock.json
+      - run: python -m pip install -r test-case-workbench/backend/requirements-desktop.txt
+      - run: npm ci --prefix test-case-workbench/frontend
+      - run: npm ci --prefix test-case-workbench/mcp
+      - run: npm ci --prefix test-case-workbench/desktop
+      - name: Install Linux packaging and display dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y fakeroot dpkg xvfb dbus-x11
+      - run: npm test --prefix test-case-workbench/desktop
+      - run: npm run make --prefix test-case-workbench/desktop
+        env:
+          WORKBENCH_PYTHON: python
+      - name: Test packaged desktop (macOS and Windows)
+        if: runner.os != 'Linux'
+        run: npm run test:packaged --prefix test-case-workbench/desktop
+      - name: Install and test Linux desktop with sandbox enabled
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get install -y ./test-case-workbench/desktop/out/make/deb/x64/*.deb
+          test "$(stat -c '%u:%a' /usr/lib/ai-test-case-workbench/chrome-sandbox)" = '0:4755'
+          dbus-run-session -- xvfb-run -a npm run test:packaged --prefix test-case-workbench/desktop
+        env:
+          WORKBENCH_GUI_EXECUTABLE: /usr/bin/ai-test-case-workbench
+          WORKBENCH_PACKAGED_RUNTIME: /usr/lib/ai-test-case-workbench/resources/runtime/ai-test-case-workbench-tool/ai-test-case-workbench-tool
+      - uses: actions/upload-artifact@v4
+        if: inputs.release_tag == ''
+        with:
+          name: test-case-workbench-${{ runner.os }}-${{ runner.arch }}
+          path: |
+            test-case-workbench/desktop/out/make/**/*.zip
+            test-case-workbench/desktop/out/make/**/*.deb
+          if-no-files-found: error
+      - name: Upload tested package to the draft release
+        if: inputs.release_tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -eu
+          test "$(gh release view "$RELEASE_TAG" --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')" = "$GITHUB_SHA"
+          # macOS ships Bash 3, which does not support globstar.
+          python -c 'from pathlib import Path; import os, subprocess; packages = [p for p in Path("test-case-workbench/desktop/out/make").rglob("*") if p.is_file() and p.suffix in {".zip", ".deb"}]; assert len(packages) == 1, packages; subprocess.run(["gh", "release", "upload", os.environ["RELEASE_TAG"], str(packages[0]), "--clobber"], check=True)'

@@ -1,0 +1,4 @@
+interface:
+  display_name: "测试用例生成与 XML 导出"
+  short_description: "从需求设计测试点，生成可追溯用例并导出校验后的 XML"
+  default_prompt: "请使用 $generate-test-cases 分析这些需求，先完成测试设计与门禁，再生成已校验的用例 JSON，并导出 XML。"

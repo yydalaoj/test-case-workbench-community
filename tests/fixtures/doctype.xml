@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!DOCTYPE testCaseBundle [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>
+<testCaseBundle schemaVersion="1.0" runId="run-x" designVersion="v1">
+  <requirement id="R"><title>&xxe;</title></requirement>
+  <testCases/>
+</testCaseBundle>

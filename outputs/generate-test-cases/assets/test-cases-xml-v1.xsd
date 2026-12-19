@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:simpleType name="NonEmptyString">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:pattern value="\s*\S[\s\S]*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Priority">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="P0"/>
+      <xs:enumeration value="P1"/>
+      <xs:enumeration value="P2"/>
+      <xs:enumeration value="P3"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Sha256Digest">
+    <xs:restriction base="xs:string">
+      <xs:length value="64"/>
+      <xs:pattern value="[0-9a-f]{64}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="SourceRefs">
+    <xs:sequence>
+      <xs:element name="sourceRef" type="NonEmptyString" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="RequirementRefs">
+    <xs:sequence>
+      <xs:element name="requirementRef" type="NonEmptyString" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ModulePath">
+    <xs:sequence>
+      <xs:element name="module" type="NonEmptyString" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Risks">
+    <xs:sequence>
+      <xs:element name="risk" type="NonEmptyString" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Preconditions">
+    <xs:sequence>
+      <xs:element name="precondition" type="NonEmptyString" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Tags">
+    <xs:sequence>
+      <xs:element name="tag" type="NonEmptyString" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Step">
+    <xs:sequence>
+      <xs:element name="action" type="NonEmptyString"/>
+      <xs:element name="expected" type="NonEmptyString"/>
+    </xs:sequence>
+    <xs:attribute name="index" type="xs:positiveInteger" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="Steps">
+    <xs:sequence>
+      <xs:element name="step" type="Step" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!--
+    The simple content below is canonical compact JSON for an arbitrary JSON
+    object: UTF-8, no insignificant whitespace, keys sorted lexicographically,
+    and encoding fixed to "json". XSD validates the envelope; the companion
+    validator parses the text and verifies the decoded value is an object.
+  -->
+  <xs:complexType name="JsonObjectText">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="encoding" use="required" fixed="json"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="TestCase">
+    <xs:sequence>
+      <xs:element name="title" type="NonEmptyString"/>
+      <xs:element name="requirementRefs" type="RequirementRefs"/>
+      <xs:element name="modulePath" type="ModulePath"/>
+      <xs:element name="risks" type="Risks"/>
+      <xs:element name="preconditions" type="Preconditions"/>
+      <xs:element name="steps" type="Steps"/>
+      <xs:element name="testData" type="JsonObjectText"/>
+      <xs:element name="tags" type="Tags"/>
+      <xs:element name="sourceRefs" type="SourceRefs" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="NonEmptyString" use="required"/>
+    <xs:attribute name="testPointId" type="NonEmptyString" use="required"/>
+    <xs:attribute name="priority" type="Priority" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="TestCases">
+    <xs:sequence>
+      <xs:element name="testCase" type="TestCase" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Requirement">
+    <xs:sequence>
+      <xs:element name="title" type="NonEmptyString"/>
+      <xs:element name="sourceRefs" type="SourceRefs" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="NonEmptyString" use="required"/>
+  </xs:complexType>
+
+  <xs:element name="testCaseBundle">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="requirement" type="Requirement"/>
+        <xs:element name="testCases" type="TestCases"/>
+      </xs:sequence>
+      <xs:attribute name="schemaVersion" use="required" fixed="1.0"/>
+      <xs:attribute name="runId" type="NonEmptyString" use="required"/>
+      <xs:attribute name="designVersion" type="Sha256Digest" use="required"/>
+    </xs:complexType>
+    <xs:key name="uniqueTestCaseId">
+      <xs:selector xpath="testCases/testCase"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+  </xs:element>
+</xs:schema>

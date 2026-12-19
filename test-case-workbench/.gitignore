@@ -1,0 +1,9 @@
+.venv/
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+backend/app/static/
+data/workbench.db
+data/runs/
+__pycache__/
+.DS_Store

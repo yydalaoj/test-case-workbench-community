@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testCaseBundle schemaVersion="1.0" runId="run-20260813-001" designVersion="0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef">
+  <requirement id="1001157307">
+    <title>Updates 页优化 &amp; 导航安全</title>
+    <sourceRefs>
+      <sourceRef>context/主需求.md#验收条件</sourceRef>
+    </sourceRefs>
+  </requirement>
+  <testCases>
+    <testCase id="TC-001" testPointId="TP-001" priority="P0">
+      <title>游客冷启动进入 Updates 首页</title>
+      <requirementRefs>
+        <requirementRef>REQ-003</requirementRef>
+      </requirementRefs>
+      <modulePath>
+        <module>冷启动</module>
+        <module>首页路由</module>
+      </modulePath>
+      <risks>
+        <risk>主路径</risk>
+        <risk>越权访问</risk>
+      </risks>
+      <preconditions>
+        <precondition>用户未登录</precondition>
+        <precondition>应用数据已清理</precondition>
+      </preconditions>
+      <steps>
+        <step index="1">
+          <action>冷启动应用并等待首屏完成加载</action>
+          <expected>首屏进入 Updates 首页，且不显示仅登录用户可见的内容</expected>
+        </step>
+        <step index="2">
+          <action>检查标题中含有 “Updates &lt;最新&gt;” 的区域</action>
+          <expected>文本与符号完整显示，不发生 XML 转义字符泄漏</expected>
+        </step>
+      </steps>
+      <testData encoding="json">{"account":null,"attempts":0,"flags":[true,false],"query":"A&amp;B &lt;测试&gt;"}</testData>
+      <tags>
+        <tag>functional</tag>
+        <tag>cold-start</tag>
+      </tags>
+      <sourceRefs>
+        <sourceRef>analysis/T3_测试设计.md#TP-001</sourceRef>
+      </sourceRefs>
+    </testCase>
+  </testCases>
+</testCaseBundle>

@@ -1,0 +1,26 @@
+{
+  "name": "test-case-workbench-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./server": "./src/server.mjs"
+  },
+  "description": "MCP stdio adapter for the local AI test case workbench",
+  "scripts": {
+    "start": "node src/index.mjs",
+    "test": "node --check src/index.mjs && node src/smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.1.0",
+    "zod": "^4.1.11"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

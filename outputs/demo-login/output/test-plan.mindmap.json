@@ -1,0 +1,197 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "test-plan",
+  "title": "测试计划 · DEMO-001",
+  "source": "design/test-design.md",
+  "sourceSha256": "7bf9fdf6cdb970c42e74e952ce24de9f3886fd1d1b7d2a3321c7fbb96d07a85d",
+  "root": {
+    "id": "4269c38e11125022bbb3d180c0",
+    "title": "测试计划 · DEMO-001",
+    "kind": "root",
+    "children": [
+      {
+        "id": "120e0ae429e75411ac73995b15",
+        "title": "范围与主要风险",
+        "kind": "section",
+        "children": [
+          {
+            "id": "3a7f6055e7be5e8bb65c488727",
+            "title": "测试范围： 账户登录与安全锁定",
+            "kind": "detail",
+            "children": [],
+            "meta": {
+              "label": "In scope"
+            }
+          },
+          {
+            "id": "1921cddd169a5433a879bc5a52",
+            "title": "范围之外： 第三方登录",
+            "kind": "detail",
+            "children": [],
+            "meta": {
+              "label": "Out of scope"
+            }
+          },
+          {
+            "id": "4c4bd44f9f7c54ef924f8a3363",
+            "title": "主要风险： 账户越权与暴力破解",
+            "kind": "detail",
+            "children": [],
+            "meta": {
+              "label": "Main risks"
+            }
+          }
+        ]
+      },
+      {
+        "id": "a2841c1fee57592b9bcf42ed3b",
+        "title": "测试点（2）",
+        "kind": "section",
+        "children": [
+          {
+            "id": "d35e133d194d57dd92685cced1",
+            "title": "账户 / 登录",
+            "kind": "module",
+            "children": [
+              {
+                "id": "f72ff2853ca9594196a0591060",
+                "title": "TP-001 有效凭据登录成功",
+                "kind": "test-point",
+                "children": [
+                  {
+                    "id": "18defd56ce4753c0bc7ab413bf",
+                    "title": "需求追溯：REQ-001",
+                    "kind": "detail",
+                    "children": []
+                  },
+                  {
+                    "id": "f45bce4be1805fa9a90e53f931",
+                    "title": "测试类型：functional",
+                    "kind": "detail",
+                    "children": []
+                  },
+                  {
+                    "id": "5982547e24ff5728b834188ed0",
+                    "title": "设计方法：equivalence-partitioning",
+                    "kind": "detail",
+                    "children": []
+                  },
+                  {
+                    "id": "e59454ad093a5f8187419eaffc",
+                    "title": "测试层级：e2e",
+                    "kind": "detail",
+                    "children": []
+                  },
+                  {
+                    "id": "fa24eb6e02295fec9ff6d0fdfb",
+                    "title": "前置条件：账号已注册且状态正常；用户位于登录页",
+                    "kind": "detail",
+                    "children": []
+                  },
+                  {
+                    "id": "43c2ac5fe8e85d169d4c537ef1",
+                    "title": "预期结果：登录成功且进入账户首页",
+                    "kind": "detail",
+                    "children": []
+                  }
+                ],
+                "marker": "priority-1",
+                "meta": {
+                  "risk": "high",
+                  "module": "账户 / 登录"
+                }
+              },
+              {
+                "id": "a4a5017e573c5eeca1d7fbf45e",
+                "title": "安全控制",
+                "kind": "module",
+                "children": [
+                  {
+                    "id": "be564ed8475f540db6a87693a2",
+                    "title": "TP-002 连续输错密码后临时锁定",
+                    "kind": "test-point",
+                    "children": [
+                      {
+                        "id": "3b8495be63805c4c9430b34867",
+                        "title": "需求追溯：REQ-002",
+                        "kind": "detail",
+                        "children": []
+                      },
+                      {
+                        "id": "6e72d56eab0356c2a212e55adb",
+                        "title": "测试类型：functional, security",
+                        "kind": "detail",
+                        "children": []
+                      },
+                      {
+                        "id": "215730051e26593caf73ab33f6",
+                        "title": "设计方法：state-transition, boundary-value",
+                        "kind": "detail",
+                        "children": []
+                      },
+                      {
+                        "id": "86e40e8cc4755038a30fb481fe",
+                        "title": "测试层级：e2e",
+                        "kind": "detail",
+                        "children": []
+                      },
+                      {
+                        "id": "950d2b658482593db4f56ed739",
+                        "title": "前置条件：账号已注册且未锁定；失败计数已清零",
+                        "kind": "detail",
+                        "children": []
+                      },
+                      {
+                        "id": "15ffb8b6752a51a581d982521e",
+                        "title": "预期结果：达到阈值时账号被临时锁定，锁定期内拒绝登录",
+                        "kind": "detail",
+                        "children": []
+                      }
+                    ],
+                    "marker": "priority-1",
+                    "meta": {
+                      "risk": "critical",
+                      "module": "账户 / 登录 / 安全控制"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "188f4ae4cf8f55519f26a38d90",
+        "title": "明确排除项",
+        "kind": "section",
+        "children": [
+          {
+            "id": "ff4e5c651f3157c69b02694161",
+            "title": "第三方 OAuth",
+            "kind": "exclusion",
+            "children": [],
+            "note": "不在本次需求中；追溯：REQ-001"
+          }
+        ]
+      },
+      {
+        "id": "411bc5c6a51c5f1ab9843cd417",
+        "title": "待澄清与开放问题",
+        "kind": "section",
+        "children": [
+          {
+            "id": "9090d3aeca095ec0ba084f29ea",
+            "title": "none",
+            "kind": "issue",
+            "children": []
+          }
+        ]
+      }
+    ],
+    "meta": {
+      "runId": "run-20260813-demo",
+      "requirementId": "DEMO-001",
+      "status": "ready_for_approval"
+    }
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "test-cases",
+  "title": "测试用例 · DEMO-001 · 账户登录与安全验证",
+  "source": "output/test-cases.json",
+  "sourceSha256": "711654e8442f06bbeea82118731425a15840cbe3b5fa7b01473526a840eea0d9",
+  "root": {
+    "id": "362ef4c3b30859b6bae339472e",
+    "title": "测试用例 · DEMO-001 · 账户登录与安全验证",
+    "kind": "root",
+    "children": [
+      {
+        "id": "c7a561f3a3165c7ebbc7c89db2",
+        "title": "账户 / 登录",
+        "kind": "module",
+        "children": [
+          {
+            "id": "092670e95b655f038368bad6f5",
+            "title": "TC-001 有效账号和密码登录成功",
+            "kind": "test-case",
+            "children": [
+              {
+                "id": "4023a443605b52439b3feb8539",
+                "title": "前置条件",
+                "kind": "preconditions",
+                "children": [
+                  {
+                    "id": "c09845a2cb735b77aaf5c94ed0",
+                    "title": "账号已注册且状态正常",
+                    "kind": "precondition",
+                    "children": []
+                  },
+                  {
+                    "id": "423acd8b40165885b0bcbc5cdc",
+                    "title": "用户位于登录页",
+                    "kind": "precondition",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "fb8d888820c55f1785caa8ac5b",
+                "title": "测试数据",
+                "kind": "data-group",
+                "children": [
+                  {
+                    "id": "82c14eb2b4c7525cba6931cf04",
+                    "title": "account：\"active_user@example.test\"",
+                    "kind": "data",
+                    "children": []
+                  },
+                  {
+                    "id": "ae70dde388465e70b2ac78b6c9",
+                    "title": "passwordFixture：\"VALID_PASSWORD\"",
+                    "kind": "data",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "8c9754cc997a5fd294f09dc663",
+                "title": "步骤 1：输入有效账号和正确密码后提交",
+                "kind": "step",
+                "children": [
+                  {
+                    "id": "9db203e49f375cd7a31ecd683f",
+                    "title": "预期：登录成功并进入账户首页",
+                    "kind": "expected",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "89fa9636b5fb51eb817db93adc",
+                "title": "追溯与风险",
+                "kind": "trace",
+                "children": [
+                  {
+                    "id": "e8bb61d8a2cc5244b384018ce5",
+                    "title": "追溯：TP-001 · REQ-001",
+                    "kind": "trace-detail",
+                    "children": []
+                  },
+                  {
+                    "id": "39bc29ab393c5ed58516420ece",
+                    "title": "风险：high, 主路径",
+                    "kind": "trace-detail",
+                    "children": []
+                  },
+                  {
+                    "id": "cbb6fa0b61a45bffbe5db86258",
+                    "title": "标签：functional, smoke",
+                    "kind": "trace-detail",
+                    "children": []
+                  }
+                ],
+                "folded": true
+              }
+            ],
+            "marker": "priority-1",
+            "meta": {
+              "priority": "P0"
+            }
+          },
+          {
+            "id": "91e4ea5e8cdd535f8fcfe711d3",
+            "title": "安全控制",
+            "kind": "module",
+            "children": [
+              {
+                "id": "708b7e5cbc78550f9359bbbf78",
+                "title": "TC-002 连续输错密码后触发临时锁定",
+                "kind": "test-case",
+                "children": [
+                  {
+                    "id": "967406ac518751d78356359aa0",
+                    "title": "前置条件",
+                    "kind": "preconditions",
+                    "children": [
+                      {
+                        "id": "69105d77d8b4517191bb1dd226",
+                        "title": "账号已注册且未被锁定",
+                        "kind": "precondition",
+                        "children": []
+                      },
+                      {
+                        "id": "db25af11cabd5d13897394cdc5",
+                        "title": "失败计数已清零",
+                        "kind": "precondition",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ffbb4c07da5155ba9abcc85204",
+                    "title": "测试数据",
+                    "kind": "data-group",
+                    "children": [
+                      {
+                        "id": "bde3ca4cff475d83aa0f443509",
+                        "title": "failureThreshold：5",
+                        "kind": "data",
+                        "children": []
+                      },
+                      {
+                        "id": "86460c40bc49574eab7ef5a720",
+                        "title": "lockDurationMinutes：15",
+                        "kind": "data",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "6094f96a5dc9531093769b13e2",
+                    "title": "步骤 1：使用错误密码连续提交至锁定阈值",
+                    "kind": "step",
+                    "children": [
+                      {
+                        "id": "51780c6691c458e28b21552da5",
+                        "title": "预期：达到阈值时账号进入临时锁定状态并显示可观察提示",
+                        "kind": "expected",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "2ef2f816d0dc5fc8ad3d04c2ac",
+                    "title": "步骤 2：在锁定期内使用正确密码再次提交",
+                    "kind": "step",
+                    "children": [
+                      {
+                        "id": "4ba146968428596cac275ee5eb",
+                        "title": "预期：登录被拒绝且锁定剩余时间或恢复方式可见",
+                        "kind": "expected",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "3d1e36593feb5a84b7cdcdd8e1",
+                    "title": "追溯与风险",
+                    "kind": "trace",
+                    "children": [
+                      {
+                        "id": "68fab75cf1cb53cab52a009c84",
+                        "title": "追溯：TP-002 · REQ-002",
+                        "kind": "trace-detail",
+                        "children": []
+                      },
+                      {
+                        "id": "e87091190a8c5533b00de54ac1",
+                        "title": "风险：critical, 账户安全",
+                        "kind": "trace-detail",
+                        "children": []
+                      },
+                      {
+                        "id": "230b6952e31d537499498380f0",
+                        "title": "标签：functional, security, state-transition",
+                        "kind": "trace-detail",
+                        "children": []
+                      }
+                    ],
+                    "folded": true
+                  }
+                ],
+                "marker": "priority-1",
+                "meta": {
+                  "priority": "P0"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "meta": {
+      "caseCount": 2
+    }
+  }
+}

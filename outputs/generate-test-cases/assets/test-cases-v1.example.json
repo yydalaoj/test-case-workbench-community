@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "1.0",
+  "requirement": {
+    "id": "DEMO-001",
+    "title": "账户登录与安全验证",
+    "sourceRefs": [
+      "context/需求说明.md#登录",
+      "clarification:CL-001"
+    ]
+  },
+  "generation": {
+    "runId": "run-20260813-demo",
+    "designVersion": "7bf9fdf6cdb970c42e74e952ce24de9f3886fd1d1b7d2a3321c7fbb96d07a85d"
+  },
+  "testCases": [
+    {
+      "id": "TC-001",
+      "testPointId": "TP-001",
+      "title": "有效账号和密码登录成功",
+      "requirementRefs": [
+        "REQ-001"
+      ],
+      "modulePath": [
+        "账户",
+        "登录"
+      ],
+      "priority": "P0",
+      "risk": [
+        "high",
+        "主路径"
+      ],
+      "preconditions": [
+        "账号已注册且状态正常",
+        "用户位于登录页"
+      ],
+      "steps": [
+        {
+          "action": "输入有效账号和正确密码后提交",
+          "expected": "登录成功并进入账户首页"
+        }
+      ],
+      "testData": {
+        "account": "active_user@example.test",
+        "passwordFixture": "VALID_PASSWORD"
+      },
+      "tags": [
+        "functional",
+        "smoke"
+      ],
+      "sourceRefs": [
+        "analysis/T1_需求理解.md#REQ-001"
+      ]
+    },
+    {
+      "id": "TC-002",
+      "testPointId": "TP-002",
+      "title": "连续输错密码后触发临时锁定",
+      "requirementRefs": [
+        "REQ-002"
+      ],
+      "modulePath": [
+        "账户",
+        "登录",
+        "安全控制"
+      ],
+      "priority": "P0",
+      "risk": [
+        "critical",
+        "账户安全"
+      ],
+      "preconditions": [
+        "账号已注册且未被锁定",
+        "失败计数已清零"
+      ],
+      "steps": [
+        {
+          "action": "使用错误密码连续提交至锁定阈值",
+          "expected": "达到阈值时账号进入临时锁定状态并显示可观察提示"
+        },
+        {
+          "action": "在锁定期内使用正确密码再次提交",
+          "expected": "登录被拒绝且锁定剩余时间或恢复方式可见"
+        }
+      ],
+      "testData": {
+        "failureThreshold": 5,
+        "lockDurationMinutes": 15
+      },
+      "tags": [
+        "functional",
+        "security",
+        "state-transition"
+      ]
+    }
+  ]
+}

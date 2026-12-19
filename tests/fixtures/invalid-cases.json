@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "requirement": {
+    "id": "BAD-001",
+    "title": "错误样例"
+  },
+  "generation": {
+    "runId": "run-bad-001",
+    "designVersion": "bad-v1"
+  },
+  "testCases": [
+    {
+      "id": "TC-001",
+      "testPointId": "TP-999",
+      "title": "重复用例 A",
+      "requirementRefs": ["REQ-999"],
+      "modulePath": ["错误"],
+      "priority": "P1",
+      "risk": ["high"],
+      "preconditions": [],
+      "steps": [{"action": "TODO", "expected": "TBD"}],
+      "testData": {},
+      "tags": []
+    },
+    {
+      "id": "TC-001",
+      "testPointId": "TP-999",
+      "title": "重复用例 B",
+      "requirementRefs": ["REQ-999"],
+      "modulePath": ["错误"],
+      "priority": "P1",
+      "risk": ["high"],
+      "preconditions": [],
+      "steps": [{"action": "执行", "expected": "可观察"}],
+      "testData": {},
+      "tags": []
+    }
+  ]
+}

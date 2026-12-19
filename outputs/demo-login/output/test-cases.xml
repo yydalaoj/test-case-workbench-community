@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testCaseBundle schemaVersion="1.0" runId="run-20260813-demo" designVersion="7bf9fdf6cdb970c42e74e952ce24de9f3886fd1d1b7d2a3321c7fbb96d07a85d">
+  <requirement id="DEMO-001">
+    <title>账户登录与安全验证</title>
+    <sourceRefs>
+      <sourceRef>context/需求说明.md#登录</sourceRef>
+      <sourceRef>clarification:CL-001</sourceRef>
+    </sourceRefs>
+  </requirement>
+  <testCases>
+    <testCase id="TC-001" testPointId="TP-001" priority="P0">
+      <title>有效账号和密码登录成功</title>
+      <requirementRefs>
+        <requirementRef>REQ-001</requirementRef>
+      </requirementRefs>
+      <modulePath>
+        <module>账户</module>
+        <module>登录</module>
+      </modulePath>
+      <risks>
+        <risk>high</risk>
+        <risk>主路径</risk>
+      </risks>
+      <preconditions>
+        <precondition>账号已注册且状态正常</precondition>
+        <precondition>用户位于登录页</precondition>
+      </preconditions>
+      <steps>
+        <step index="1">
+          <action>输入有效账号和正确密码后提交</action>
+          <expected>登录成功并进入账户首页</expected>
+        </step>
+      </steps>
+      <testData encoding="json">{"account":"active_user@example.test","passwordFixture":"VALID_PASSWORD"}</testData>
+      <tags>
+        <tag>functional</tag>
+        <tag>smoke</tag>
+      </tags>
+      <sourceRefs>
+        <sourceRef>analysis/T1_需求理解.md#REQ-001</sourceRef>
+      </sourceRefs>
+    </testCase>
+    <testCase id="TC-002" testPointId="TP-002" priority="P0">
+      <title>连续输错密码后触发临时锁定</title>
+      <requirementRefs>
+        <requirementRef>REQ-002</requirementRef>
+      </requirementRefs>
+      <modulePath>
+        <module>账户</module>
+        <module>登录</module>
+        <module>安全控制</module>
+      </modulePath>
+      <risks>
+        <risk>critical</risk>
+        <risk>账户安全</risk>
+      </risks>
+      <preconditions>
+        <precondition>账号已注册且未被锁定</precondition>
+        <precondition>失败计数已清零</precondition>
+      </preconditions>
+      <steps>
+        <step index="1">
+          <action>使用错误密码连续提交至锁定阈值</action>
+          <expected>达到阈值时账号进入临时锁定状态并显示可观察提示</expected>
+        </step>
+        <step index="2">
+          <action>在锁定期内使用正确密码再次提交</action>
+          <expected>登录被拒绝且锁定剩余时间或恢复方式可见</expected>
+        </step>
+      </steps>
+      <testData encoding="json">{"failureThreshold":5,"lockDurationMinutes":15}</testData>
+      <tags>
+        <tag>functional</tag>
+        <tag>security</tag>
+        <tag>state-transition</tag>
+      </tags>
+    </testCase>
+  </testCases>
+</testCaseBundle>

@@ -1,0 +1,24 @@
+.DS_Store
+**/__pycache__/
+**/*.py[cod]
+
+# Local dependencies and build artifacts
+**/.venv/
+**/node_modules/
+**/dist/
+**/*.tsbuildinfo
+test-case-workbench/backend/app/static/
+test-case-workbench/desktop/.pyinstaller/
+test-case-workbench/desktop/out/
+test-case-workbench/desktop/runtime/
+
+# Local runtime data
+test-case-workbench/data/
+work/
+
+# Local configuration and secrets
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key

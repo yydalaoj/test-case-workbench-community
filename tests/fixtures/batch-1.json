@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "requirement": {"id": "MERGE-001", "title": "批次合并"},
+  "generation": {"runId": "run-merge-001", "designVersion": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"},
+  "testCases": [
+    {
+      "id": "TC-101",
+      "testPointId": "TP-101",
+      "title": "第一批用例",
+      "requirementRefs": ["REQ-101"],
+      "modulePath": ["合并"],
+      "priority": "P1",
+      "risk": ["medium"],
+      "preconditions": [],
+      "steps": [{"action": "执行第一批", "expected": "第一批成功"}],
+      "testData": {},
+      "tags": ["merge"]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "requirement": {"id": "MERGE-OTHER", "title": "元数据冲突"},
+  "generation": {"runId": "run-merge-001", "designVersion": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"},
+  "testCases": [
+    {
+      "id": "TC-103",
+      "testPointId": "TP-103",
+      "title": "冲突用例",
+      "requirementRefs": ["REQ-103"],
+      "modulePath": ["合并"],
+      "priority": "P2",
+      "risk": ["low"],
+      "preconditions": [],
+      "steps": [{"action": "执行", "expected": "不应合并"}],
+      "testData": {},
+      "tags": []
+    }
+  ]
+}

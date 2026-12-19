@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "requirement": {
+    "id": "SPECIAL-001",
+    "title": "XML 转义：A&B <C> \"引号\"",
+    "sourceRefs": ["context/需求 & 说明.md#<section>"]
+  },
+  "generation": {
+    "runId": "run-special-001",
+    "designVersion": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
+  },
+  "testCases": [
+    {
+      "id": "TC-001",
+      "testPointId": "TP-001",
+      "title": "输入 <tag> & 换行\n仍能无损导出",
+      "requirementRefs": ["REQ-001"],
+      "modulePath": ["输入 & 输出", "XML <v1>"],
+      "priority": "P1",
+      "risk": ["high", "字符转义"],
+      "preconditions": ["内容含 & < > \" ' 和\n换行"],
+      "steps": [
+        {
+          "action": "提交文本 A&B <C> \"值\"",
+          "expected": "解析后与原值完全一致\n且顺序不变"
+        }
+      ],
+      "testData": {
+        "text": "A&B <C> \"值\"\n第二行",
+        "nested": {"enabled": true, "count": 2, "nullable": null},
+        "items": ["<one>", "two & three"]
+      },
+      "tags": ["functional", "xml"],
+      "sourceRefs": ["analysis/T1-requirement-analysis.md#REQ-001"]
+    }
+  ]
+}

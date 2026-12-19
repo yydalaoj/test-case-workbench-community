@@ -1,0 +1,26 @@
+{
+  "name": "ai-test-case-workbench-desktop",
+  "productName": "AI Test Case Workbench",
+  "version": "0.2.11",
+  "private": true,
+  "description": "Desktop distribution for the AI test case workbench",
+  "main": "src/main.cjs",
+  "config": {
+    "forge": "./forge.config.cjs"
+  },
+  "scripts": {
+    "start": "electron .",
+    "build:assets": "node scripts/build-assets.mjs",
+    "package": "npm run build:assets && electron-forge package",
+    "make": "npm run build:assets && electron-forge make",
+    "test": "node --test test/*.test.mjs",
+    "test:packaged": "node scripts/smoke-packaged.mjs"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "8.0.1",
+    "@electron-forge/maker-deb": "8.0.1",
+    "@electron-forge/maker-zip": "8.0.1",
+    "@modelcontextprotocol/client": "^2.1.0",
+    "electron": "44.5.1"
+  }
+}
